@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mad Over Perfume | Perfume Batch Calculator</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#f4f1ed;background:#111}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 14px 48px;background:linear-gradient(160deg,#171717,#090909);min-height:100vh}
+main{max-width:760px;margin:auto}
+header{padding:22px 4px 18px;border-bottom:1px solid #393633;margin-bottom:22px}
+.brand{font-size:13px;letter-spacing:.22em;text-transform:uppercase;color:#d79a70;font-weight:700}
+h1{font-size:clamp(27px,5vw,40px);margin:8px 0;color:#fff}
+.sub{color:#bcb6b0;line-height:1.5;margin:0}
+.card{background:#1b1a19;border:1px solid #393633;border-radius:18px;padding:20px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:block;color:#ddd5ce;font-size:14px;margin-bottom:7px}
+input,select{width:100%;padding:13px 12px;border-radius:10px;border:1px solid #504a45;background:#111;color:#fff;font-size:16px}
+input:focus,select:focus{outline:2px solid #d79a70;border-color:transparent}
+button{border:0;border-radius:11px;background:#d79a70;color:#17110d;font-size:16px;font-weight:750;padding:14px 18px;width:100%;margin-top:16px;cursor:pointer}
+button:hover{filter:brightness(1.08)}
+h2{font-size:19px;margin:0 0 14px}
+.results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.result{padding:14px;border-radius:12px;background:#111;border:1px solid #38322d}
+.result span{display:block;color:#bcb6b0;font-size:13px;margin-bottom:6px}
+.result strong{font-size:22px;color:#fff}
+.note{color:#bcb6b0;font-size:13px;line-height:1.55;margin:14px 0 0}
+.error{color:#ff9d91;min-height:20px;margin-top:10px}
+footer{color:#89827b;font-size:12px;text-align:center;margin-top:24px}
+@media(max-width:520px){.grid,.results{grid-template-columns:1fr}.card{padding:16px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">Mad Over Perfume</div>
+  <h1>Perfume Batch Calculator</h1>
+  <p class="sub">Work out fragrance oil, fixative and alcohol for your next batch.</p>
+</header>
+
+<section class="card" aria-labelledby="inputs-title">
+  <h2 id="inputs-title">Batch details</h2>
+  <div class="grid">
+    <div>
+      <label for="volume">Total batch size (ml)</label>
+      <input id="volume" type="number" min="0.1" step="0.1" value="50">
+    </div>
+    <div>
+      <label for="concentration">Fragrance oil concentration (%)</label>
+      <select id="concentration">
+        <option>20</option><option>25</option><option selected>30</option><option>31</option><option>35</option><option>40</option>
+      </select>
+    </div>
+    <div>
+      <label for="fixative">Fixative (% of total batch)</label>
+      <input id="fixative" type="number" min="0" max="20" step="0.1" value="3">
+    </div>
+    <div>
+      <label for="bottles">Number of bottles</label>
+      <input id="bottles" type="number" min="1" step="1" value="1">
+    </div>
+  </div>
+  <button id="calculate" type="button">Calculate batch</button>
+  <div class="error" id="error" role="alert"></div>
+</section>
+
+<section class="card" aria-labelledby="results-title" aria-live="polite">
+  <h2 id="results-title">Your formula</h2>
+  <div class="results">
+    <div class="result"><span>Fragrance oil</span><strong id="oil">15.00 ml</strong></div>
+    <div class="result"><span>Fixative</span><strong id="fix">1.50 ml</strong></div>
+    <div class="result"><span>Ethanol / perfume alcohol</span><strong id="alcohol">33.50 ml</strong></div>
+    <div class="result"><span>Total finished perfume</span><strong id="total">50.00 ml</strong></div>
+  </div>
+  <p class="note" id="batch-note">For 1 bottle. Values are estimates by volume.</p>
+  <p class="note"><b>Calculation method:</b> fragrance oil = batch size × concentration. Fixative = batch size × fixative percentage. Alcohol = batch size − oil − fixative.</p>
+</section>
+
+<section class="card">
+  <h2>Important notes</h2>
+  <p class="note">This calculator treats fixative as a separate ingredient measured as a percentage of the total finished batch. If your supplier specifies that the fixative percentage is based on the fragrance oil instead, calculate using that supplier's instructions. Do not automatically add every aroma chemical as a fixative.</p>
+  <p class="note">Check ingredient compatibility, IFRA limits, allergen requirements and local regulations before selling. This tool is for planning and arithmetic, not a safety or compliance assessment. Measure accurately and test each formula.</p>
+</section>
+<footer>Mad Over Perfume · Community fragrance-making tool</footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+function fmt(n){return n.toFixed(2) + " ml";}
+function calculate(){
+  const size = Number(byId("volume").value);
+  const concentration = Number(byId("concentration").value);
+  const fixPct = Number(byId("fixative").value);
+  const bottles = Number(byId("bottles").value);
+  const error = byId("error");
+  error.textContent = "";
+  if(!Number.isFinite(size) || size <= 0){error.textContent="Enter a batch size greater than zero.";return;}
+  if(!Number.isFinite(fixPct) || fixPct < 0 || fixPct > 20){error.textContent="Enter a fixative percentage from 0 to 20.";return;}
+  if(!Number.isInteger(bottles) || bottles < 1){error.textContent="Enter at least 1 bottle.";return;}
+  const oil = size * concentration / 100;
+  const fix = size * fixPct / 100;
+  const alcohol = size - oil - fix;
+  if(alcohol < 0){error.textContent="Oil and fixative together exceed the batch size. Reduce one of the percentages.";return;}
+  byId("oil").textContent = fmt(oil*bottles);
+  byId("fix").textContent = fmt(fix*bottles);
+  byId("alcohol").textContent = fmt(alcohol*bottles);
+  byId("total").textContent = fmt(size*bottles);
+  byId("batch-note").textContent = `For ${bottles} bottle${bottles===1?"":"s"} of ${size.toFixed(2)} ml each (${(size*bottles).toFixed(2)} ml total).`;
+}
+byId("calculate").addEventListener("click",calculate);
+["volume","concentration","fixative","bottles"].forEach(id=>byId(id).addEventListener("change",calculate));
+calculate();
+</script>
+</body>
+</html>
